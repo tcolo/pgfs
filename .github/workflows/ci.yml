@@ -14,8 +14,8 @@ jobs:
     env:
       PGFS_TEST_DSN: postgres://postgres:postgres@localhost:5432/pgfs_test?sslmode=disable
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
         with:
           go-version: "1.22"
       - run: sudo apt-get update && sudo apt-get install -y fuse3
@@ -28,8 +28,8 @@ jobs:
     env:
       PGFS_TEST_DSN: postgres://runner@localhost:5432/pgfs_test?sslmode=disable
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
         with:
           go-version: "1.22"
       - run: brew install postgresql@16 && brew services start postgresql@16 && sleep 5

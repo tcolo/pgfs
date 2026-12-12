@@ -728,7 +728,7 @@ func (i *info) Sys() interface{} {
 		nlink = 2
 	}
 	uid, gid := i.a.UID, i.a.GID
-	if uid == 0 && gid == 0 && i.a.Ino >= 1<<62 {
+	if uid == 0 && gid == 0 && (i.a.Ino >= 1<<62 || i.a.Ino == 1) { // virtual entries and the root row
 		uid, gid = uint32(os.Getuid()), uint32(os.Getgid())
 	}
 	return &nfsfile.FileInfo{Nlink: nlink, UID: uid, GID: gid, Fileid: i.a.Ino}

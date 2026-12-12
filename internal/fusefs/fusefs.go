@@ -139,7 +139,7 @@ func (r *Root) fill(a vfs.Attr, out *fuse.Attr) {
 		out.Nlink = 2
 	}
 	out.Uid, out.Gid = a.UID, a.GID
-	if a.UID == 0 && a.GID == 0 && r.FS.IsVirtualIno(a.Ino) {
+	if a.UID == 0 && a.GID == 0 && (r.FS.IsVirtualIno(a.Ino) || a.Ino == 1) { // virtual entries and the root row
 		out.Uid, out.Gid = uint32(syscall.Getuid()), uint32(syscall.Getgid())
 	}
 	mt, ct := a.Mtime, a.Ctime

@@ -63,7 +63,8 @@ $ cat ~/db/.tables/public/customers/.by/city/Vienna/.order/-created/.first/10/.e
 Requirements: Go 1.22+ and PostgreSQL 12+ (pgfs uses generated columns), plus:
 
 * **Linux:** FUSE (`fusermount`/`fusermount3`, from the `fuse3` package).
-* **macOS:** nothing else. The NFS client ships with macOS. macFUSE is optional and
+* **macOS:** Go 1.24 or newer (current macOS refuses binaries built by older Go
+  versions with `dyld: missing LC_UUID load command`), and nothing else. The NFS client ships with macOS. macFUSE is optional and
   only needed for `--backend fuse`.
 
 ```sh

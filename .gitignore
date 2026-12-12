@@ -1,0 +1,4 @@
+bin/
+*.test
+go.local.mod
+go.local.sum

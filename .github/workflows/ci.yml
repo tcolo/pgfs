@@ -1,0 +1,50 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: pgfs_test
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGFS_TEST_DSN: postgres://postgres:postgres@localhost:5432/pgfs_test?sslmode=disable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+      - run: sudo apt-get update && sudo apt-get install -y fuse3
+      - run: go mod tidy
+      - run: go vet ./...
+      - run: sudo -E env "PATH=$PATH" go test -race -count=1 ./...
+
+  macos:
+    runs-on: macos-latest
+    env:
+      PGFS_TEST_DSN: postgres://runner@localhost:5432/pgfs_test?sslmode=disable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+      - run: brew install postgresql@16 && brew services start postgresql@16 && sleep 5
+      - run: /opt/homebrew/opt/postgresql@16/bin/createdb pgfs_test
+      - run: go mod tidy
+      - run: go vet ./...
+      - run: go build -o bin/pgfs ./cmd/pgfs
+      - run: go test -count=1 ./internal/vfs ./internal/nfsfs
+      # Real mount through macOS's own NFS client.
+      - run: |
+          mkdir -p "$HOME/pgfsmnt"
+          bin/pgfs mount "$PGFS_TEST_DSN" "$HOME/pgfsmnt" &
+          sleep 3
+          echo hello > "$HOME/pgfsmnt/hello.txt"
+          cat "$HOME/pgfsmnt/hello.txt"
+          ls -la "$HOME/pgfsmnt" "$HOME/pgfsmnt/.history"
+          sleep 1
+          kill -INT %1; wait || true
